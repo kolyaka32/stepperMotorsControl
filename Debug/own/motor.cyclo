@@ -1,0 +1,10 @@
+../own/motor.c:4:6:motorReset	1
+../own/motor.c:19:6:motorSetTarget	4
+../own/motor.c:39:6:motorSetSpeed	1
+../own/motor.c:43:6:motorStop	1
+../own/motor.c:49:6:motorContinue	1
+../own/motor.c:55:6:motorCheckStep	4
+../own/motor.c:77:5:motorGetState	1
+../own/motor.c:81:5:motorIsFinish	1
+../own/motor.c:85:6:motorReachStart	2
+../own/motor.c:99:6:motorReachEnd	2

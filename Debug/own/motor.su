@@ -1,0 +1,10 @@
+../own/motor.c:4:6:motorReset	16	static
+../own/motor.c:19:6:motorSetTarget	16	static
+../own/motor.c:39:6:motorSetSpeed	16	static
+../own/motor.c:43:6:motorStop	16	static
+../own/motor.c:49:6:motorContinue	16	static
+../own/motor.c:55:6:motorCheckStep	16	static
+../own/motor.c:77:5:motorGetState	16	static
+../own/motor.c:81:5:motorIsFinish	16	static
+../own/motor.c:85:6:motorReachStart	16	static
+../own/motor.c:99:6:motorReachEnd	16	static
