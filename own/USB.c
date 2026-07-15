@@ -3,70 +3,136 @@
 #include "task.h"
 
 
-void sendUSBalive() {
-	char letter = 'a';  // Message a - alive
+void sendUSBRrequireCalibration() {
+	char letter = 'a';
 	CDC_Transmit_FS((uint8_t*)&letter, sizeof(letter));
 }
 
-void sendUSBdata(int _value) {
-	char buffer[1];
-	buffer[0] = _value;
-	//buffer[1] = ' ';
+void sendUSBRcalibrating() {
+	char letter = 'b';
+	CDC_Transmit_FS((uint8_t*)&letter, sizeof(letter));
+}
 
+void sendUSBfinished() {
+	char buffer[20];
+	int length = snprintf(buffer, sizeof(buffer), "f%d %d",
+		motorGetPosition(&xMotor), motorGetPosition(&yMotor));
+	CDC_Transmit_FS((uint8_t*)buffer, length);
+}
+
+void sendUSBposition() {
+	char buffer[20];
+	int length = snprintf(buffer, sizeof(buffer), "p%d %d",
+		motorGetPosition(&xMotor), motorGetPosition(&yMotor));
+	CDC_Transmit_FS((uint8_t*)buffer, length);
+}
+
+void sendUSBsensor() {
+	char buffer[5];
+	buffer[0] = 'w';
+	buffer[1] = '0' + ySensorEnd.state;
+	buffer[2] = '0' + xSensorStart.state;
+	buffer[3] = '0' + xSensorEnd.state;
+	buffer[4] = '0' + ySensorStart.state;
 	CDC_Transmit_FS((uint8_t*)buffer, sizeof(buffer));
+
+	// Check, if end calibration
+	if ((xSensorStart.state) && (ySensorStart.state)) {
+		state = Working;
+	}
 }
 
-void sendUSBends() {
-	char letter = '\n';  // Message a - alive
-	CDC_Transmit_FS((uint8_t*)&letter, sizeof(letter));
+void sendUSBstopped() {
+	char buffer[20];
+	int length = snprintf(buffer, sizeof(buffer), "s%d %d",
+		motorGetPosition(&xMotor), motorGetPosition(&yMotor));
+	CDC_Transmit_FS((uint8_t*)buffer, length);
 }
 
-void getUSBdata(uint8_t* _buf, uint32_t* _len) {
-	// Check message length
-	if (*_len > 2) {
+void getUSBdata(char* _buf, uint32_t _len) {
+	// ! Create text parser
+	for (int i = 0; i < _len; ++i) {
+		// Function argument
+		unsigned arg = 0;
 		// Deciding to do by message
-		switch(_buf[0]) {
-		case '0':
-			// Nothing code
+		switch(_buf[i]) {
+		case 'r':
+			// Moving right
+			state = Working;
+			arg = getValue(_buf, &i, _len);
+			motorSetMovePlus(&xMotor, arg);
 			break;
 
-		case '2':
-			// Code of check alive
-			sendUSBalive();
+		case 'l':
+			// Moving left
+			state = Working;
+			arg = getValue(_buf, &i, _len);
+			motorSetMoveMinus(&xMotor, arg);
 			break;
 
-		case '3':
-			// Code of set new target
-			//motorSetTarget(&xMotor, *(float*)(_buf + 1));
-			//motorSetTarget(&yMotor, *(float*)(_buf + 5));
-			motorSetTarget(&xMotor, -1.0);
-			motorSetTarget(&yMotor, -1.0);
-			// ! Required to test correction
+		case 'u':
+			// Moving up
+			state = Working;
+			arg = getValue(_buf, &i, _len);
+			motorSetMovePlus(&yMotor, arg);
 			break;
 
-		case '4':
-			// Code of set new speed
-			//motorSetSpeed(&xMotor, *(float*)(_buf + 1));
-			//motorSetSpeed(&yMotor, *(float*)(_buf + 5));
-			motorSetTarget(&xMotor, 1.0);
-			motorSetTarget(&yMotor, 1.0);
+		case 'd':
+			// Move down
+			state = Working;
+			arg = getValue(_buf, &i, _len);
+			motorSetMoveMinus(&yMotor, arg);
 			break;
 
-		case '5':
+		case 'x':
+			// Set x motor speed
+			arg = getValue(_buf, &i, _len);
+			motorSetSpeed(&xMotor, arg);
+			break;
+
+		case 'y':
+			// Set y motor speed
+			arg = getValue(_buf, &i, _len);
+			motorSetSpeed(&yMotor, arg);
+			break;
+
+		case 'h':
 			// Code of stopping
-			motorStop(&xMotor);
-			motorStop(&yMotor);
+			state = Stopped;
+			motorSetStop(&xMotor);
+			motorSetStop(&yMotor);
 			break;
 
-		case '6':
-			// Code of continue
-			motorContinue(&xMotor);
-			motorContinue(&yMotor);
+		case 'z':
+			// Start calibration
+			state = Calibration;
+			// Move in minus infinitely
+			motorSetMoveMinus(&xMotor, -1);
+			motorSetMoveMinus(&yMotor, -1);
+			break;
+
+		case 'g':
+			// Return current position
+			sendUSBposition();
 			break;
 
 		default:
 			break;
 		}
 	}
+}
+
+unsigned getValue(char* _buf, int* i, uint32_t _len) {
+	unsigned value = 0;
+	(*i)++;
+	for (; *i < _len; ++(*i)) {
+		if (_buf[*i] >= '0' && _buf[*i] <= '9') {
+			value = value * 10 + _buf[*i] - '0';
+		} else {
+			(*i)--;
+			return value;
+		}
+	}
+	return value;
 }
 

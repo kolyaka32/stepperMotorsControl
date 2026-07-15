@@ -1,4 +1,8 @@
-../own/USB.c:6:6:sendUSBalive	16	static
-../own/USB.c:12:6:sendUSBdata	24	static
-../own/USB.c:20:6:sendUSBends	16	static
-../own/USB.c:25:6:getUSBdata	16	static
+../own/USB.c:6:6:sendUSBRrequireCalibration	16	static
+../own/USB.c:11:6:sendUSBRcalibrating	16	static
+../own/USB.c:16:6:sendUSBfinished	48	static
+../own/USB.c:23:6:sendUSBposition	48	static
+../own/USB.c:30:6:sendUSBsensor	16	static
+../own/USB.c:45:6:sendUSBstopped	48	static
+../own/USB.c:52:6:getUSBdata	24	static
+../own/USB.c:125:10:getValue	32	static

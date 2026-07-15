@@ -5,14 +5,17 @@
 typedef uint32_t timer;
 
 typedef struct {
-	timer nextPul;   // Time, when required next pull
-	timer delta;
-	//uint32_t length;      // Number of steps from start to end
-	int currentPos;  // Current position get by integration over steps
-	int targetPos;   // Target position, where motor try to get
-	int8_t direction;  // 1 for going + and -1 for going left
-	uint8_t stops;     // Bits showing allowance move left (1 bit) and right (2 bit)
-	// Pins
+	timer nextPul;      // Time, when required next pull
+	timer delta;        // Calculated time between pulses for setted speed
+	int currentPos;     // Current position, in substeps
+	int targetPos;      // Target position where motor try to get, in substeps
+	int8_t direction;   // +1 for going plus and -1 for going minus
+	uint8_t stopPlus;   // Bit showing allowance move left  // ! Check correction - as 2 bits
+	uint8_t stopMinus;  // Bit showing allowance move right
+	// Gear ratios
+	float gearboxRatio;   // mm in one step of motor
+	float substepsCount;  // Count of substeps in step
+	// Connection
 	uint16_t pinPul;
 	GPIO_TypeDef* portPul;
 	uint16_t pinDir;
@@ -23,14 +26,14 @@ typedef struct {
 
 void motorReset(Motor* motor);
 // Commands from upper level
-void motorSetTarget(Motor* motor, float target);
-void motorSetSpeed(Motor* motor, float speed);
-void motorStop(Motor* motor);
-void motorContinue(Motor* motor);
+void motorSetMovePlus(Motor* motor, int value);   // Set movement in plus direction in mm
+void motorSetMoveMinus(Motor* motor, int value);  // Set movement in minus direction in mm
+void motorSetSpeed(Motor* motor, int speed);      // Set speed in mm/s
+void motorSetStop(Motor* motor);  // Stop movement of motors (continued by any other set command)
 // Every cycle update
 void motorCheckStep(Motor* motor);
-int  motorGetState(const Motor* motor);
 int  motorIsFinish(const Motor* motor);
+int  motorGetPosition(const Motor* motor);  // Return current position, in mm
 // Interaction with sensors
 void motorReachStart(Motor* motor);
 void motorReachEnd(Motor* motor);

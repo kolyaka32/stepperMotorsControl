@@ -5,8 +5,14 @@
 #include "motor.h"
 
 
-// Posible system state
-enum
+// Possible system state
+enum States {
+	None,
+	RequireCalibration,
+	Calibration,
+	Working,
+	Stopped,
+};
 
 // Active parts
 extern Motor xMotor;

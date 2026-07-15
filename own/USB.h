@@ -2,8 +2,12 @@
 
 #include "main.h"
 
-void sendUSBalive();
-void sendUSBdata(int value);
-void sendUSBends();
+void sendUSBRrequireCalibration();
+void sendUSBRcalibrating();
+void sendUSBfinished();
+void sendUSBposition();
+void sendUSBsensor();
+void sendUSBstopped();
 
-void getUSBdata(uint8_t* Buf, uint32_t *Len);
+unsigned getValue(char* Buf, int* i, uint32_t Len);
+void getUSBdata(char* Buf, uint32_t Len);
