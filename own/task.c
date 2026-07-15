@@ -55,30 +55,10 @@ void loop() {
 	// Movement of motors
 	motorCheckStep(&xMotor);
 	motorCheckStep(&yMotor);
-	// Not checking motor status
 
 
 	// Send USB data
-	static int cycle = 0;
-	// ! Make asynchronos
-	if (cycle % 10000 == 0) {
-		switch (state) {
-		case RequireCalibration:
-			sendUSBRrequireCalibration();
-			break;
-
-		case Calibration:
-			sendUSBRcalibrating();
-			break;
-
-		default:
-			if (motorIsFinish(&xMotor) && motorIsFinish(&yMotor)) {
-				sendUSBfinished();
-			}
-			break;
-		}
-	}
-	cycle++;
+	sendUSBstate();
 
 	// Blinking of first led
 	static uint8_t led = 1;

@@ -3,6 +3,41 @@
 #include "task.h"
 
 
+uint32_t lastSendTime = 0;
+
+void sendUSBstate() {
+	// Check, if time to send
+	if (HAL_GetTick() > lastSendTime) {
+		// Send current state
+		switch (state) {
+		case Alarm:
+			sendUSBalarm();
+			break;
+
+		case RequireCalibration:
+			sendUSBRrequireCalibration();
+			break;
+
+		case Calibration:
+			sendUSBRcalibrating();
+			break;
+
+		default:
+			if (motorIsFinish(&xMotor) && motorIsFinish(&yMotor)) {
+				sendUSBfinished();
+			}
+			break;
+		}
+		// Update timer
+		lastSendTime = HAL_GetTick() + 100;
+	}
+}
+
+void sendUSBalarm() {
+	char letter = 'u';
+	CDC_Transmit_FS((uint8_t*)&letter, sizeof(letter));
+}
+
 void sendUSBRrequireCalibration() {
 	char letter = 'a';
 	CDC_Transmit_FS((uint8_t*)&letter, sizeof(letter));
@@ -50,69 +85,82 @@ void sendUSBstopped() {
 }
 
 void getUSBdata(char* _buf, uint32_t _len) {
-	// ! Create text parser
 	for (int i = 0; i < _len; ++i) {
 		// Function argument
 		unsigned arg = 0;
 		// Deciding to do by message
 		switch(_buf[i]) {
-		case 'r':
-			// Moving right
-			state = Working;
-			arg = getValue(_buf, &i, _len);
-			motorSetMovePlus(&xMotor, arg);
+		case 'l':
+			// Moving left - to plus
+			if (state > Calibration) {
+				state = Working;
+				arg = getValue(_buf, &i, _len);
+				motorSetMovePlus(&xMotor, arg);
+			}
 			break;
 
-		case 'l':
-			// Moving left
-			state = Working;
-			arg = getValue(_buf, &i, _len);
-			motorSetMoveMinus(&xMotor, arg);
+		case 'r':
+			// Moving right - to minus
+			if (state > Calibration) {
+				state = Working;
+				arg = getValue(_buf, &i, _len);
+				motorSetMoveMinus(&xMotor, arg);
+			}
 			break;
 
 		case 'u':
 			// Moving up
-			state = Working;
-			arg = getValue(_buf, &i, _len);
-			motorSetMovePlus(&yMotor, arg);
+			if (state > Calibration) {
+				state = Working;
+				arg = getValue(_buf, &i, _len);
+				motorSetMovePlus(&yMotor, arg);
+			}
 			break;
 
 		case 'd':
 			// Move down
-			state = Working;
-			arg = getValue(_buf, &i, _len);
-			motorSetMoveMinus(&yMotor, arg);
+			if (state > Calibration) {
+				state = Working;
+				arg = getValue(_buf, &i, _len);
+				motorSetMoveMinus(&yMotor, arg);
+			}
 			break;
 
 		case 'x':
 			// Set x motor speed
-			arg = getValue(_buf, &i, _len);
-			motorSetSpeed(&xMotor, arg);
+			if (state > Calibration) {
+				arg = getValue(_buf, &i, _len);
+				motorSetSpeed(&xMotor, arg);
+			}
 			break;
 
 		case 'y':
 			// Set y motor speed
-			arg = getValue(_buf, &i, _len);
-			motorSetSpeed(&yMotor, arg);
+			if (state > Calibration) {
+				arg = getValue(_buf, &i, _len);
+				motorSetSpeed(&yMotor, arg);
+			}
 			break;
 
 		case 'h':
-			// Code of stopping
-			state = Stopped;
+			// Stopping motor (in any case)
+			if (state > Calibration) {
+				state = Stopped;
+			}
 			motorSetStop(&xMotor);
 			motorSetStop(&yMotor);
 			break;
 
 		case 'z':
-			// Start calibration
+			// Start calibration of both axis
 			state = Calibration;
-			// Move in minus infinitely
+			// Move to minus infinitely
 			motorSetMoveMinus(&xMotor, -1);
 			motorSetMoveMinus(&yMotor, -1);
 			break;
 
 		case 'g':
-			// Return current position
+			// Get current position
 			sendUSBposition();
 			break;
 

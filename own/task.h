@@ -8,6 +8,7 @@
 // Possible system state
 enum States {
 	None,
+	Alarm,
 	RequireCalibration,
 	Calibration,
 	Working,
