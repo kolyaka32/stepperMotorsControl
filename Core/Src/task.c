@@ -8,13 +8,15 @@
 // Variables
 // Active parts
 Motor xMotor = {.gearboxRatio = 1.0, .substepsCount = 200.0,
-	.pinPul = Motor1Pul_Pin, .portPul = Motor1Pul_GPIO_Port, .pinDir = Motor1Dir_Pin,
-	.portDir = Motor1Dir_GPIO_Port, .pinEna = Motor1Ena_Pin, .portEna = Motor1Ena_GPIO_Port};
+	.timHandler = &htim3, .timChannel = TIM_CHANNEL_1,
+	.pinDir = Motor1Dir_Pin, .portDir = Motor1Dir_GPIO_Port,
+	.pinEna = Motor1Ena_Pin, .portEna = Motor1Ena_GPIO_Port};
 Sensor xSensorStart = {.pin = Sensor1_Pin, .port = Sensor1_GPIO_Port};
 Sensor xSensorEnd =   {.pin = Sensor2_Pin, .port = Sensor2_GPIO_Port};
 Motor yMotor = {.gearboxRatio = 2.14, .substepsCount = 200.0,
-	.pinPul = Motor2Pul_Pin, .portPul = Motor2Pul_GPIO_Port, .pinDir = Motor2Dir_Pin,
-	.portDir = Motor2Dir_GPIO_Port, .pinEna = Motor2Ena_Pin, .portEna = Motor2Ena_GPIO_Port};
+	.timHandler = &htim2, .timChannel = TIM_CHANNEL_1,
+	.pinDir = Motor2Dir_Pin, .portDir = Motor2Dir_GPIO_Port,
+	.pinEna = Motor2Ena_Pin, .portEna = Motor2Ena_GPIO_Port};
 Sensor ySensorStart = {.pin = Sensor3_Pin, .port = Sensor3_GPIO_Port};
 Sensor ySensorEnd =   {.pin = Sensor4_Pin, .port = Sensor4_GPIO_Port};
 Sensor unusedSensor = {.pin = Sensor5_Pin, .port = Sensor5_GPIO_Port};
@@ -54,8 +56,9 @@ void loop() {
 
 
 	// Movement of motors
-	motorCheckStep(&xMotor);
-	motorCheckStep(&yMotor);
+	// Asynchronos - by PWM and interuptions
+	//motorCheckStep(&xMotor);
+	//motorCheckStep(&yMotor);
 
 
 	// Send USB data
@@ -67,5 +70,5 @@ void loop() {
 	led ^= 1;
 
 	// Sleeping
-	//HAL_Delay(1);
+	HAL_Delay(10);
 }
