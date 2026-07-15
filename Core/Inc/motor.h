@@ -2,6 +2,7 @@
 
 #include "main.h"
 
+extern TIM_HandleTypeDef htim3;
 
 typedef uint32_t timer;
 

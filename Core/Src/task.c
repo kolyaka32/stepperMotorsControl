@@ -27,7 +27,8 @@ void init() {
 	motorReset(&yMotor);
 
 	// Set, that calibration required
-	state = RequireCalibration;
+	//state = RequireCalibration;
+	state = Working;
 }
 
 void loop() {

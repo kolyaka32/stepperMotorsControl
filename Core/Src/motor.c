@@ -4,12 +4,12 @@
 void motorReset(Motor* _motor) {
 	// Enabling the driver
 	HAL_GPIO_WritePin(_motor->portEna, _motor->pinEna, 1);
-	HAL_GPIO_WritePin(_motor->portPul, _motor->pinPul, 1);
+	//HAL_GPIO_WritePin(_motor->portPul, _motor->pinPul, 1);
 	HAL_GPIO_WritePin(_motor->portDir, _motor->pinDir, 1);
 	// Resetting values
 	_motor->currentPos = 0; // Not known
 	_motor->targetPos = 0;  // Not moving anywhere
-	_motor->delta = 0;      // Will move at next tick
+	_motor->delta = 1;      // Will move at next tick
 	_motor->nextPul = -1;   // Much of time - never
 	_motor->direction = 1;  // Will move in positive direction
 	// Allows move left and right
@@ -28,6 +28,8 @@ void motorSetMovePlus(Motor* _motor, int _value) {
 	HAL_GPIO_WritePin(_motor->portDir, _motor->pinDir, 0);
 	// Set next pull - now
 	_motor->nextPul = HAL_GetTick();
+
+	HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_1);
 }
 
 void motorSetMoveMinus(Motor* _motor, int _value) {
@@ -41,6 +43,8 @@ void motorSetMoveMinus(Motor* _motor, int _value) {
 	HAL_GPIO_WritePin(_motor->portDir, _motor->pinDir, 1);
 	// Set next pull - now
 	_motor->nextPul = HAL_GetTick();
+
+	HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_1);
 }
 
 /*void motorSetTarget(Motor* _motor, float _target) {
@@ -67,10 +71,12 @@ void motorSetSpeed(Motor* _motor, int _speed) {
 	_motor->delta = 1000 * _motor->gearboxRatio / 2 / _speed / _motor->substepsCount;
 	//_speed / _motor->gearboxRatio * _motor->substepsCount * 2 / 1000;  // Steps per ms
 	// Check, if moving
-	if (_motor->nextPul != -1) {
+	/*if (_motor->nextPul != -1) {
 		// Set next pull - now
 		_motor->nextPul = HAL_GetTick() + _motor->delta;
-	}
+	}*/
+	TIM3->PSC = _speed;
+	//TIM3->PSC = 50;
 }
 
 void motorSetStop(Motor* _motor) {
@@ -78,12 +84,14 @@ void motorSetStop(Motor* _motor) {
 	// Setting stop
 	_motor->stopPlus = 0;
 	_motor->stopMinus = 0;
+
+	HAL_TIM_PWM_Stop(&htim3, TIM_CHANNEL_1);
 }
 
 void motorCheckStep(Motor* _motor) {
-	if (HAL_GetTick() > _motor->nextPul) {
+	if (HAL_GetTick() >= _motor->nextPul) {
 		// Applying pull
-		HAL_GPIO_TogglePin(_motor->portPul, _motor->pinPul);
+		//HAL_GPIO_TogglePin(_motor->portPul, _motor->pinPul);
 		// Changing position
 		if (_motor->direction > 0) {
 			_motor->currentPos++;
