@@ -30,9 +30,8 @@ Core/Src/main.o: ../Core/Src/main.c ../Core/Inc/main.h \
  ../Drivers/STM32F7xx_HAL_Driver/Inc/stm32f7xx_hal_pcd_ex.h \
  ../USB_DEVICE/App/usb_device.h \
  ../Middlewares/ST/STM32_USB_Device_Library/Core/Inc/usbd_def.h \
- ../USB_DEVICE/Target/usbd_conf.h ../Core/Src/../../own/task.h \
- ../Core/Src/../../own/USB.h ../Core/Src/../../own/sensor.h \
- ../Core/Src/../../own/motor.h
+ ../USB_DEVICE/Target/usbd_conf.h ../Core/Inc/task.h ../Core/Inc/USB.h \
+ ../Core/Inc/main.h ../Core/Inc/sensor.h ../Core/Inc/motor.h
 ../Core/Inc/main.h:
 ../Drivers/STM32F7xx_HAL_Driver/Inc/stm32f7xx_hal.h:
 ../Core/Inc/stm32f7xx_hal_conf.h:
@@ -66,7 +65,8 @@ Core/Src/main.o: ../Core/Src/main.c ../Core/Inc/main.h \
 ../USB_DEVICE/App/usb_device.h:
 ../Middlewares/ST/STM32_USB_Device_Library/Core/Inc/usbd_def.h:
 ../USB_DEVICE/Target/usbd_conf.h:
-../Core/Src/../../own/task.h:
-../Core/Src/../../own/USB.h:
-../Core/Src/../../own/sensor.h:
-../Core/Src/../../own/motor.h:
+../Core/Inc/task.h:
+../Core/Inc/USB.h:
+../Core/Inc/main.h:
+../Core/Inc/sensor.h:
+../Core/Inc/motor.h:
