@@ -16,12 +16,13 @@ typedef struct {
 	float gearboxRatio;   // mm in one step of motor
 	float substepsCount;  // Count of substeps in step
 	// Connection
+	uint16_t pinPul;
+	GPIO_TypeDef* portPul;
 	uint16_t pinDir;
 	GPIO_TypeDef* portDir;
 	uint16_t pinEna;
 	GPIO_TypeDef* portEna;
 	TIM_HandleTypeDef *timHandler;
-	uint32_t timChannel;
 } Motor;
 
 void motorReset(Motor* motor);
