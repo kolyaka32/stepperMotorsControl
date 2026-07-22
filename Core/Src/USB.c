@@ -155,8 +155,8 @@ void getUSBdata(char* _buf, uint32_t _len) {
 			// Start calibration of both axis
 			state = Calibration;
 			// Move to minus infinitely
-			motorSetMoveMinus(&xMotor, -1);
-			motorSetMoveMinus(&yMotor, -1);
+			motorSetMoveMinusDir(&xMotor);
+			motorSetMoveMinusDir(&yMotor);
 			break;
 
 		case 'g':

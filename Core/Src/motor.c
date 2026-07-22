@@ -61,25 +61,45 @@ void motorSetMoveMinus(Motor* _motor, int _value) {
 	}
 }
 
-/*void motorSetTarget(Motor* _motor, float _target) {
-	_motor->targetPos = _motor->length * _target;
-	// Check direction
-	if (_motor->targetPos > _motor->currentPos) {
-		if (_motor->stops & 0b10) {
-			_motor->direction = 1;
-			HAL_GPIO_WritePin(_motor->portDir, _motor->pinDir, 0);
-			// Setting timer
-			_motor->nextPul = HAL_GetTick() + _motor->delta;
-		}
-	} else {
-		if (_motor->stops & 0b01) {
-			_motor->direction = -1;
-			HAL_GPIO_WritePin(_motor->portDir, _motor->pinDir, 1);
-			// Setting timer
-			_motor->nextPul = HAL_GetTick() + _motor->delta;
-		}
+void motorSetMovePlusDir(Motor* _motor) {
+	// Check, if can move here
+	if (_motor->stopPlus == 1) {
+		// Reset stops
+		_motor->stopMinus = 1;
+		// Create new target pos
+		_motor->targetPos = _motor->currentPos - 1;
+		// Set direction - straight
+		_motor->direction = 1;
+		HAL_GPIO_WritePin(_motor->portDir, _motor->pinDir, 0);
+		// Starting movement
+		HAL_TIM_Base_Start_IT(_motor->timHandler);
+		// Set speed
+		_motor->timHandler->Instance->CNT = 0;
+		_motor->timHandler->Instance->ARR = _motor->startARR;
+		_motor->speedCount = 0;
+		_motor->stopCount = -1;
 	}
-}*/
+}
+
+void motorSetMoveMinusDir(Motor* _motor) {
+	// Check, if can move here
+	if (_motor->stopMinus == 1) {
+		// Reset stops
+		_motor->stopPlus = 1;
+		// Create new target pos
+		_motor->targetPos = _motor->currentPos + 1;
+		// Set direction - opposite
+		_motor->direction = -1;
+		HAL_GPIO_WritePin(_motor->portDir, _motor->pinDir, 1);
+		// Starting movement
+		HAL_TIM_Base_Start_IT(_motor->timHandler);
+		// Set speed
+		_motor->timHandler->Instance->CNT = 0;
+		_motor->timHandler->Instance->ARR = _motor->startARR;
+		_motor->speedCount = 0;
+		_motor->stopCount = -1;
+	}
+}
 
 void motorSetSpeed(Motor* _motor, int _speed) {
 	// Source freq - 50 kGz

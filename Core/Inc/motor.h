@@ -16,12 +16,12 @@ typedef struct {
 	const float gearboxRatio;   // mm in one step of motor
 	const float substepsCount;  // Count of substeps in step
 	// Speed control
-	int speedCount;        // Counter for change speed (for acceleration/deacceleration)
+	unsigned speedCount;   // Counter for change speed (for acceleration/deacceleration)
 	int targetARR;         // ARR in timer, set at full speed (already with -1)
 	const int startARR;    // ARR in timer, set at start (already with -1)
 	const int speedDelta;  // Number of steps required to accelerate by 1
 	const int stopARR;     // ARR in timer, set at full stop
-	int stopCount;         // Count, after which motor start stopping
+	unsigned stopCount;    // Count, after which motor start stopping
 	// Connections
 	const uint16_t pinPul;
 	GPIO_TypeDef* portPul;
@@ -36,6 +36,8 @@ void motorReset(Motor* motor);
 // Commands from upper level
 void motorSetMovePlus(Motor* motor, int value);   // Set movement in plus direction in mm
 void motorSetMoveMinus(Motor* motor, int value);  // Set movement in minus direction in mm
+void motorSetMovePlusDir(Motor* motor);   // Set infinite movement in plus direction
+void motorSetMoveMinusDir(Motor* motor);  // Set infinite movement in minus direction
 void motorSetSpeed(Motor* motor, int speed);      // Set speed in mm/s
 void motorSetStop(Motor* motor);  // Stop movement of motors (continued by any other set command)
 // Interrupts
