@@ -10,13 +10,13 @@ void motorReset(Motor* _motor) {
 	// Resetting values
 	_motor->currentPos = 0; // Not known
 	_motor->targetPos = 0;  // Not moving anywhere
-	//_motor->delta = 1;      // Will move at next tick
 	_motor->direction = 1;  // Will move in positive direction
 	// Allows move left and right
 	_motor->stopPlus = 1;
 	_motor->stopMinus = 1;
 	// Speeds
-	_motor->targetARR = _motor->startARR;
+	_motor->targetSpeed = _motor->startSpeed;
+	_motor->freqMult = 50000.0 / _motor->substepsCount / gearboxRatio;
 }
 
 void motorSetMovePlus(Motor* _motor, int _value) {
@@ -25,18 +25,18 @@ void motorSetMovePlus(Motor* _motor, int _value) {
 		// Reset stops
 		_motor->stopMinus = 1;
 		// Create new target pos
-		int offset = _value * 4.0 * _motor->substepsCount / _motor->gearboxRatio;
+		int offset = _value * 2.0 * _motor->substepsCount / _motor->gearboxRatio;
 		_motor->targetPos = _motor->currentPos + offset;
 		// Set direction - straight
 		_motor->direction = 1;
 		HAL_GPIO_WritePin(_motor->portDir, _motor->pinDir, 0);
-		// Starting movement
-		HAL_TIM_Base_Start_IT(_motor->timHandler);
 		// Set speed
 		_motor->timHandler->Instance->CNT = 0;
-		_motor->timHandler->Instance->ARR = _motor->startARR;
+		_motor->timHandler->Instance->ARR = _motor->freqMult/_motor->startSpeed - 1;
 		_motor->speedCount = 0;
-		_motor->stopCount = offset - 5000 / _motor->targetARR;
+		_motor->stopCount = offset - _motor->targetSpeed;
+		// Starting movement
+		HAL_TIM_Base_Start_IT(_motor->timHandler);
 	}
 }
 
@@ -44,20 +44,20 @@ void motorSetMoveMinus(Motor* _motor, int _value) {
 	// Check, if can move here
 	if (_motor->stopMinus == 1) {
 		// Reset stops
-		_motor->stopPlus = 1;
+		/*_motor->stopPlus = 1;
 		// Create new target pos
-		int offset = _value * 4.0 * _motor->substepsCount / _motor->gearboxRatio;
+		int offset = _value * 2.0 * _motor->substepsCount / _motor->gearboxRatio;
 		_motor->targetPos = _motor->currentPos - offset;
 		// Set direction - opposite
 		_motor->direction = -1;
 		HAL_GPIO_WritePin(_motor->portDir, _motor->pinDir, 1);
-		// Starting movement
-		HAL_TIM_Base_Start_IT(_motor->timHandler);
 		// Set speed
 		_motor->timHandler->Instance->CNT = 0;
-		_motor->timHandler->Instance->ARR = _motor->startARR;
+		_motor->timHandler->Instance->ARR = _motor->freqMult/_motor->startSpeed - 1;
 		_motor->speedCount = 0;
-		_motor->stopCount = offset - 5000 / _motor->targetARR;
+		_motor->stopCount = offset - _motor->targetSpeed;
+		// Starting movement
+		HAL_TIM_Base_Start_IT(_motor->timHandler);*/
 	}
 }
 
@@ -71,13 +71,7 @@ void motorSetMovePlusDir(Motor* _motor) {
 		// Set direction - straight
 		_motor->direction = 1;
 		HAL_GPIO_WritePin(_motor->portDir, _motor->pinDir, 0);
-		// Starting movement
-		HAL_TIM_Base_Start_IT(_motor->timHandler);
-		// Set speed
-		_motor->timHandler->Instance->CNT = 0;
-		_motor->timHandler->Instance->ARR = _motor->startARR;
-		_motor->speedCount = 0;
-		_motor->stopCount = -1;
+		//motorStart(_motor);
 	}
 }
 
@@ -91,13 +85,7 @@ void motorSetMoveMinusDir(Motor* _motor) {
 		// Set direction - opposite
 		_motor->direction = -1;
 		HAL_GPIO_WritePin(_motor->portDir, _motor->pinDir, 1);
-		// Starting movement
-		HAL_TIM_Base_Start_IT(_motor->timHandler);
-		// Set speed
-		_motor->timHandler->Instance->CNT = 0;
-		_motor->timHandler->Instance->ARR = _motor->startARR;
-		_motor->speedCount = 0;
-		_motor->stopCount = -1;
+		//motorStart(_motor);
 	}
 }
 
@@ -151,7 +139,7 @@ int motorIsFinish(const Motor* _motor) {
 }
 
 int motorGetPosition(const Motor* _motor) {
-	return (float)_motor->currentPos * _motor->gearboxRatio / _motor->substepsCount / 4.0;
+	return (float)_motor->currentPos * _motor->gearboxRatio / _motor->substepsCount / 2.0;
 }
 
 void motorReachStart(Motor* _motor) {

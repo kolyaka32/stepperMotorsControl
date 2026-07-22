@@ -15,10 +15,11 @@ typedef struct {
 	// Gear ratios
 	const float gearboxRatio;   // mm in one step of motor
 	const float substepsCount;  // Count of substeps in step
+	float freqMult;             // Multiplier for timer ARR calculation
 	// Speed control
 	unsigned speedCount;   // Counter for change speed (for acceleration/deacceleration)
-	int targetARR;         // ARR in timer, set at full speed (already with -1)
-	const int startARR;    // ARR in timer, set at start (already with -1)
+	float targetSpeed;       // ARR in timer, set at full speed (already with -1)
+	const float startSpeed;  // ARR in timer, set at start (already with -1)
 	const int speedDelta;  // Number of steps required to accelerate by 1
 	const int stopARR;     // ARR in timer, set at full stop
 	unsigned stopCount;    // Count, after which motor start stopping
@@ -33,6 +34,7 @@ typedef struct {
 } Motor;
 
 void motorReset(Motor* motor);
+void motorStart(Motor* motor);
 // Commands from upper level
 void motorSetMovePlus(Motor* motor, int value);   // Set movement in plus direction in mm
 void motorSetMoveMinus(Motor* motor, int value);  // Set movement in minus direction in mm
