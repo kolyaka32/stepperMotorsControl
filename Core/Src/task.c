@@ -6,16 +6,15 @@
 
 
 // Variables
-// Active parts
-Motor xMotor = {.gearboxRatio = 1.0, .substepsCount = 200.0,
-	.timHandler = &htim3, .startARR = 60, .speedDelta = 30,
+Motor xMotor = {.gearboxRatio = 1.0, .substepsCount = 400.0,
+	.timHandler = &htim3, .speedDelta = 1, .startSpeed = 10,  // Speed and delta in 0.1 units
 	.pinPul = Motor1Pul_Pin, .portPul = Motor1Pul_GPIO_Port,
 	.pinDir = Motor1Dir_Pin, .portDir = Motor1Dir_GPIO_Port,
 	.pinEna = Motor1Ena_Pin, .portEna = Motor1Ena_GPIO_Port};
 Sensor xSensorStart = {.pin = Sensor1_Pin, .port = Sensor1_GPIO_Port};
 Sensor xSensorEnd =   {.pin = Sensor2_Pin, .port = Sensor2_GPIO_Port};
-Motor yMotor = {.gearboxRatio = 1.0, .substepsCount = 200.0,
-	.timHandler = &htim2, .startARR = 60, .speedDelta = 30,
+Motor yMotor = {.gearboxRatio = 1.0, .substepsCount = 400.0,
+	.timHandler = &htim2, .speedDelta = 1, .startSpeed = 10,
 	.pinPul = Motor2Pul_Pin, .portPul = Motor2Pul_GPIO_Port,
 	.pinDir = Motor2Dir_Pin, .portDir = Motor2Dir_GPIO_Port,
 	.pinEna = Motor2Ena_Pin, .portEna = Motor2Ena_GPIO_Port};

@@ -10,19 +10,19 @@ typedef struct {
 	int currentPos;     // Current position, in substeps
 	int targetPos;      // Target position where motor try to get, in substeps
 	int8_t direction;   // +1 for going plus and -1 for going minus
-	uint8_t stopPlus;   // Bit showing allowance move left  // ! Check correction - as 2 bits
+	uint8_t stopPlus;   // Bit showing allowance move left
 	uint8_t stopMinus;  // Bit showing allowance move right
 	// Gear ratios
-	const float gearboxRatio;   // mm in one step of motor
+	const float gearboxRatio;   // mm in one rotation
 	const float substepsCount;  // Count of substeps in step
-	float freqMult;             // Multiplier for timer ARR calculation
+	int freqMult;               // Multiplier for timer ARR calculation, 0.1 of actual value
 	// Speed control
-	unsigned speedCount;   // Counter for change speed (for acceleration/deacceleration)
-	float targetSpeed;       // ARR in timer, set at full speed (already with -1)
-	const float startSpeed;  // ARR in timer, set at start (already with -1)
-	const int speedDelta;  // Number of steps required to accelerate by 1
-	const int stopARR;     // ARR in timer, set at full stop
-	unsigned stopCount;    // Count, after which motor start stopping
+	unsigned speedCount;     // Counter for change speed (for acceleration/deacceleration)
+	int currentSpeed;        // Current speed, 0.1 of actual value
+	int targetSpeed;         // Speed that be at main part, 0.1 of actual value
+	const int startSpeed;    // Speed, from which motor start rotating, 0.1 of actual value
+	const int speedDelta;    // How much speed is changing per one step, 0.1 of actual value
+	unsigned stopCount;      // Count, after which motor start stopping
 	// Connections
 	const uint16_t pinPul;
 	GPIO_TypeDef* portPul;
