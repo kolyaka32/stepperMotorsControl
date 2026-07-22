@@ -7,11 +7,11 @@ typedef uint32_t timer;
 
 typedef struct {
 	// Current movement
-	int currentPos;     // Current position, in substeps
-	int targetPos;      // Target position where motor try to get, in substeps
-	int8_t direction;   // +1 for going plus and -1 for going minus
-	uint8_t stopPlus;   // Bit showing allowance move left
-	uint8_t stopMinus;  // Bit showing allowance move right
+	int currentPos;        // Current position, in substeps
+	int targetPos;         // Target position where motor try to get, in substeps
+	int8_t direction;      // +1 for going plus and -1 for going minus
+	const int* stopPlus;   // Pointer to flag, if could go in plus
+	const int* stopMinus;  // Pointer to flag, if could go in minus
 	// Gear ratios
 	const float gearboxRatio;   // mm in one rotation
 	const float substepsCount;  // Count of substeps in step

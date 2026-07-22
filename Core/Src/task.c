@@ -6,20 +6,22 @@
 
 
 // Variables
+Sensor xSensorStart = {.pin = Sensor1_Pin, .port = Sensor1_GPIO_Port};
+Sensor xSensorEnd =   {.pin = Sensor2_Pin, .port = Sensor2_GPIO_Port};
 Motor xMotor = {.gearboxRatio = 1.0, .substepsCount = 400.0,
 	.timHandler = &htim3, .speedDelta = 1, .startSpeed = 10,  // Speed and delta in 0.1 units
+	.stopPlus = &xSensorEnd.state, .stopMinus = &xSensorStart.state,
 	.pinPul = Motor1Pul_Pin, .portPul = Motor1Pul_GPIO_Port,
 	.pinDir = Motor1Dir_Pin, .portDir = Motor1Dir_GPIO_Port,
 	.pinEna = Motor1Ena_Pin, .portEna = Motor1Ena_GPIO_Port};
-Sensor xSensorStart = {.pin = Sensor1_Pin, .port = Sensor1_GPIO_Port};
-Sensor xSensorEnd =   {.pin = Sensor2_Pin, .port = Sensor2_GPIO_Port};
+Sensor ySensorStart = {.pin = Sensor3_Pin, .port = Sensor3_GPIO_Port};
+Sensor ySensorEnd =   {.pin = Sensor4_Pin, .port = Sensor4_GPIO_Port};
 Motor yMotor = {.gearboxRatio = 1.0, .substepsCount = 400.0,
-	.timHandler = &htim2, .speedDelta = 1, .startSpeed = 10,
+	.timHandler = &htim2, .speedDelta = 1, .startSpeed = 10,  // Speed and delta in 0.1 units
+	.stopPlus = &ySensorEnd.state, .stopMinus = &ySensorStart.state,
 	.pinPul = Motor2Pul_Pin, .portPul = Motor2Pul_GPIO_Port,
 	.pinDir = Motor2Dir_Pin, .portDir = Motor2Dir_GPIO_Port,
 	.pinEna = Motor2Ena_Pin, .portEna = Motor2Ena_GPIO_Port};
-Sensor ySensorStart = {.pin = Sensor3_Pin, .port = Sensor3_GPIO_Port};
-Sensor ySensorEnd =   {.pin = Sensor4_Pin, .port = Sensor4_GPIO_Port};
 Sensor unusedSensor = {.pin = Sensor5_Pin, .port = Sensor5_GPIO_Port};
 int state = None;
 

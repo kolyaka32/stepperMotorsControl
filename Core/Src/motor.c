@@ -11,9 +11,6 @@ void motorReset(Motor* _motor) {
 	_motor->currentPos = 0; // Not known
 	_motor->targetPos = 0;  // Not moving anywhere
 	_motor->direction = 1;  // Will move in positive direction
-	// Allows move left and right
-	_motor->stopPlus = 1;
-	_motor->stopMinus = 1;
 	// Speeds
 	_motor->targetSpeed = _motor->startSpeed;
 	// 50000 - basic fre, 10 - multiplier for distance
@@ -22,9 +19,7 @@ void motorReset(Motor* _motor) {
 
 void motorSetMovePlus(Motor* _motor, int _value) {
 	// Check, if can move here
-	if (_motor->stopPlus == 1) {
-		// Reset stops
-		_motor->stopMinus = 1;
+	if (*_motor->stopPlus == 0) {
 		// Create new target pos
 		int offset = _value * 2.0 * _motor->substepsCount * _motor->gearboxRatio;
 		_motor->targetPos = _motor->currentPos + offset;
@@ -44,9 +39,7 @@ void motorSetMovePlus(Motor* _motor, int _value) {
 
 void motorSetMoveMinus(Motor* _motor, int _value) {
 	// Check, if can move here
-	if (_motor->stopMinus == 1) {
-		// Reset stops
-		_motor->stopPlus = 1;
+	if (*_motor->stopMinus == 0) {
 		// Create new target pos
 		int offset = _value * 2.0 * _motor->substepsCount * _motor->gearboxRatio;
 		_motor->targetPos = _motor->currentPos - offset;
@@ -66,9 +59,7 @@ void motorSetMoveMinus(Motor* _motor, int _value) {
 
 void motorSetMovePlusDir(Motor* _motor) {
 	// Check, if can move here
-	if (_motor->stopPlus == 1) {
-		// Reset stops
-		_motor->stopMinus = 1;
+	if (*_motor->stopPlus == 0) {
 		// Create new target pos
 		_motor->targetPos = _motor->currentPos - 1;
 		// Set direction - straight
@@ -87,9 +78,7 @@ void motorSetMovePlusDir(Motor* _motor) {
 
 void motorSetMoveMinusDir(Motor* _motor) {
 	// Check, if can move here
-	if (_motor->stopMinus == 1) {
-		// Reset stops
-		_motor->stopPlus = 1;
+	if (*_motor->stopMinus == 0) {
 		// Create new target pos
 		_motor->targetPos = _motor->currentPos + 1;
 		// Set direction - opposite
@@ -162,8 +151,6 @@ int motorGetPosition(const Motor* _motor) {
 void motorReachStart(Motor* _motor) {
 	// Stop moving
 	motorSetStop(_motor);
-	// Disabling going plus
-	_motor->stopMinus = 0;
 	// Resetting position
 	_motor->currentPos = 0;
 	_motor->targetPos = 0;
@@ -172,6 +159,4 @@ void motorReachStart(Motor* _motor) {
 void motorReachEnd(Motor* _motor) {
 	// Stop moving
 	motorSetStop(_motor);
-	// Disabling going minus
-	_motor->stopPlus = 0;
 }
